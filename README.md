@@ -1,91 +1,67 @@
 # ros-rover4ws-kinematics
-A ROS package for the kinematics of a four wheel steering rover. This package use the python package you can find at the following [repository](https://github.com/unitsSpaceLab/rover4ws-kinematics). In order to use this package you need to install it as a python package. Please follow the instructions reported in its README.
+A ROS2 package for the kinematics of a four wheel steering rover. This package use the python package you can find at the following [repository](https://github.com/unitsSpaceLab/rover4ws-kinematics). In order to use this package you need to install it as a python package. Please follow the instructions reported in the following.
+
+
+## Dependencies
+### Python dependecies
+(Also listed in *pkgs_python_requirements.txt* of the *archimede_rover* repo)
+
+* rospkg
+* quaternion
+* numpy-quaternion
 
 
 ## Installation
+change <ros2_ws> with name of the ROS2 workspace
 ```
-mkdir -p catkin_ws/srcˆ
-cd catkin_ws/src
-git clone https://github.com/unitsSpaceLab/ros-rover4ws-kinematics.git
+cd ~/<ros2_ws>/src
+git clone -b ros2_humble https://github.com/unitsSpaceLab/ros-rover4ws-kinematics.git
 cd ..
-catkin_make
+colcon build    # or: colcon build --packages-select robot4ws_msgs
 ```
 
 
-### (Recommended) Python 3.8 installation and virtual environment creation
-```
-sudo apt-get install python3.8*
-```
+## Main changes from ROS1
+The kinematic node now can also publish the joint commands with message type *actuator_msgs/msg/Actuators* instead of *robot4ws_msgs/msg/DynamixelParameters1* (and does this by default). This is easier to use with gazebo plugins, beacause already exist corresponding gazebo message.
 
-Create now the virtual environment:
 
-```
-python3.8 -m venv p38Env
-```
+## Python virtual environtment creation
+This is recommended to install all Archimede rover python dependencies, including the kinematic package [*rover4ws_kinematics*](https://github.com/unitsSpaceLab/rover4ws-kinematics.git).
 
-Test now if the environment has been successfully created:
+To install the virtual environment follow the instructions that follows. There are little changes with respect to those given [here](https://github.com/unitsSpaceLab/rover4ws-kinematics.git) (that repo will be updated in the future).
 
+The launch files within Archimede ROS2 packages already refer, by default, to this python virtual environment when launching nodes that require it. This way is not needed to activate it every time but, if it is not used or if its name is changed those launch file will need to be updated.
+
+### Environment creation
 ```
-source ~/p38Env/bin/activate
+sudo apt-get install python3.10*
+
+python3.10 -m venv p310Venv     # Create the virtual environment
+
+source ~/p310Venv/bin/activate  # Test now if the environment has been successfully created
 deactivate
 ```
 
 ### Installation of the requirements in the virtual environment
 ```
-source ~/p38Env/bin/activate
+source ~/p310Venv/bin/activate
 
 mkdir -p ~/repositories/python
 cd ~/repositories/python
 git clone https://github.com/unitsSpaceLab/rover4ws-kinematics.git
 cd rover4ws-kinematics
+pip install --upgrade pip
 pip install -r requirements.txt
 pip install -e .
-pip install rospy
-pip install rospkg
+deactivate
 ```
 
-
-## Basic usage
-``` 
-source ~/catkin_ws/devel/setup.bash
-source ~/p38Env/bin/activate
-roslaunch robot4ws_kinematics kinematics.launch
+### Installation of the Archimede ROS2 packages dependencies
 ```
+source ~/p310Venv/bin/activate
 
-## Description
-* nodes:
-    * rover_kinematic_node: This node contains the whole core of the kinematics of the four wheels steering rover
-        * published topics:
-            * /cmd_vel_motors
-
-        * subscribed topics:
-            * /cmd_vel
-            * /kinematics_reset
-            * /plot
-
-        * services
-            * /kinematic_mode
-
-
-## Rviz visualization
-This package allows also the visualization of some entities in RViz. In order to proceed with the visualization, the steps are:
-
-1. open a terminal and execute the following:
-    ```roslaunch robot4ws_kinematics kinematics.launch```
-
-2. open a new terminal and execute the following>
-
-    ```
-    rostopic pub \plot std_msgs/Empty "{}" &
-    rviz
-    ```
-
-
-## Requirements
-* ROS installation
-* python3.8
-* python package kinematics [repository](https://github.com/unitsSpaceLab/rover4ws-kinematics)
-
-
-## Notes
-
+cd /path/to/archimede_rover     # Change with your path
+pip install --upgrade pip
+pip install -r pkgs_python_requirements.txt
+deactivate
+```

@@ -4,11 +4,14 @@
   @email matteo.caruso1993@gmail.com
 **/
  -->
+
 <launch>
-<!-- start node -->
-<arg name="env" default="/home/ros/p38Venv/bin/python3.8"/>
-<rosparam command="load" file="$(find robot4ws_kinematics)/config/config.yaml"/>
-<node pkg="robot4ws_kinematics" type="rover_kinematic_node.py" name="kinematics_node" respawn="false" output="screen" launch-prefix="$(arg env)">
-    <remap from="/cmd_vel" to="/Archimede/cmd_vel"/>
-</node>
+
+  <arg name="env" default="$(env HOME)/p310Venv/bin/python3.10" description="Absolute path to the python environment to use"/>
+  <arg name="ns_kinematic" default="Archimede" description="Namespace of the kinematic_node node"/>
+  
+  <node pkg="robot4ws_kinematics" exec="rover_kinematic_node.py" name="kinematic_node" namespace="$(var ns_kinematic)" respawn="false" output="screen" launch-prefix="$(var env)">
+      <param from="$(find-pkg-share robot4ws_kinematics)/config/config.yaml"/>
+  </node>
+
 </launch>
