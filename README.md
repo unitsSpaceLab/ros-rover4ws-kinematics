@@ -1,10 +1,10 @@
 # ros-rover4ws-kinematics
-A ROS2 package for the kinematics of a four wheel steering rover. This package use the python package you can find at the following [repository](https://github.com/unitsSpaceLab/rover4ws-kinematics). In order to use this package you need to install it as a python package. Please follow the instructions reported in the following.
+A ROS2 package for the kinematics of a four wheel steering rover. This package uses the [*rover4ws_kinematics*](https://github.com/unitsSpaceLab/rover4ws-kinematics) python package, so you will need to install it. Please follow the instructions reported below.
 
 
 ## Dependencies
 ### Python dependecies
-(Also listed in *pkgs_python_requirements.txt* of the *archimede_rover* repo)
+(Also listed in *pkgs_python_requirements.txt* of the [*archimede_rover*](https://github.com/unitsSpaceLab/archimede_rover/tree/ros2_humble) repo)
 
 * rospkg
 * quaternion
@@ -12,7 +12,7 @@ A ROS2 package for the kinematics of a four wheel steering rover. This package u
 
 
 ## Installation
-change <ros2_ws> with name of the ROS2 workspace
+change <ros2_ws> with the name of your ROS2 workspace
 ```
 cd ~/<ros2_ws>/src
 git clone -b ros2_humble https://github.com/unitsSpaceLab/ros-rover4ws-kinematics.git
@@ -22,13 +22,13 @@ colcon build    # or: colcon build --packages-select robot4ws_msgs
 
 
 ## Main changes from ROS1
-The kinematic node now can also publish the joint commands with message type *actuator_msgs/msg/Actuators* instead of *robot4ws_msgs/msg/DynamixelParameters1* (and does this by default). This is easier to use with gazebo plugins, beacause already exist corresponding gazebo message.
+The kinematic node now can also publish the joint commands with message type *actuator_msgs/msg/Actuators* instead of *robot4ws_msgs/msg/DynamixelParameters1* (and does this by default). This is easier to use with gazebo plugins, because already exist corresponding gazebo message.
 
 
-## Python virtual environtment creation
-This is recommended to install all Archimede rover python dependencies, including the kinematic package [*rover4ws_kinematics*](https://github.com/unitsSpaceLab/rover4ws-kinematics.git).
+## Python virtual environment creation
+This is recommended for installation of all Archimede rover python dependencies, including the [*rover4ws_kinematics*](https://github.com/unitsSpaceLab/rover4ws-kinematics.git) kinematic package.
 
-To install the virtual environment follow the instructions that follows. There are little changes with respect to those given [here](https://github.com/unitsSpaceLab/rover4ws-kinematics.git) (that repo will be updated in the future).
+To install the virtual environment follow the instructions below. There are some changes with respect to those given [here](https://github.com/unitsSpaceLab/rover4ws-kinematics.git) (that repo will be updated in the future).
 
 The launch files within Archimede ROS2 packages already refer, by default, to this python virtual environment when launching nodes that require it. This way is not needed to activate it every time but, if it is not used or if its name is changed those launch file will need to be updated.
 
