@@ -1,4 +1,4 @@
-#!/usr/bin/env python3.10
+#!/usr/bin/env python3
 
 """
   @author Matteo Caruso
@@ -38,14 +38,13 @@ class RoverKinematicNode(Node):
         self.valid_modes = ['car_like','symmetric_ackermann', 'outer_ackermann','inner_ackermann','full_ackermann','parallel_ackermann','lateral_drive','in_place_rotation']
         self.animation = False
         self.plot_trigger = False
-        self.useActuatorsMsg = True # use actuator_msgs/msg/Actuators instead of robot4ws_msgs/msg/DynamixelParameters1
 
         super().__init__('kinematic_node')
         self.declare_parameters(
             namespace='',
             parameters=[
-                ('base_frame', "Archimede_base_link"),
-                ('wheel_frame', "Archimede_fl_wheel"),
+                ('base_frame', 'Archimede_base_link'),
+                ('wheel_frame', 'Archimede_fl_wheel'),
                 ('drive_mode', 'symmetric_ackermann'),
                 ('max_wheel_speed', 10.0),
                 ('wheel_radius', 0.085),
@@ -58,6 +57,7 @@ class RoverKinematicNode(Node):
                 ('wheels_limits.bl_wheel', [-math.pi/6, +math.pi/2]),
                 ('wheels_limits.fr_wheel', [-math.pi/6, +math.pi/2]),
                 ('wheels_limits.br_wheel', [-math.pi/2, +math.pi/6]),
+                ('use_dynamixel_msg', False),
             ],
         )
 
@@ -65,18 +65,21 @@ class RoverKinematicNode(Node):
         self._params = dict()
         self._getParameters()
 
+        self.useDynamixelMsg = self._params['use_dynamixel_msg'] # use actuator_msgs/msg/Actuators (False) or robot4ws_msgs/msg/DynamixelParameters1 (True) message type
+
         # Reset kinematics controller
         self.reset()
 
         # Initialize publisher
-        if self.useActuatorsMsg:
+        if self.useDynamixelMsg:
+            self.cmd_publisher = self.create_publisher(DynamixelParameters1, 'cmd_vel_motors', 10)
+            self.cmd_pub_msg = DynamixelParameters1()
+        else:
             self.cmd_publisher = self.create_publisher(Actuators, 'cmd_vel_motors', 10)
             self.cmd_pub_msg = Actuators()
             self.cmd_pub_msg.velocity = [0.0] *4
             self.cmd_pub_msg.position = [0.0] *4
-        else:
-            self.cmd_publisher = self.create_publisher(DynamixelParameters1, 'cmd_vel_motors', 10)
-            self.cmd_pub_msg = DynamixelParameters1()
+
         self.cmd_pub_msg.header = Header()
 
         # Initialize subscriber
@@ -88,7 +91,7 @@ class RoverKinematicNode(Node):
         self.animate_service = self.create_service(Trigger, 'plot_trigger', self._updatePlot)
 
         # Start listener for tf, NOT used in real rover, might remain unused
-        #self.updateGeometry()
+        # self.updateGeometry()
 
         self.get_logger().info('rover kinematic_node started')
 
@@ -116,7 +119,7 @@ class RoverKinematicNode(Node):
 
             if counter > 1:
                 break
-        
+
         # Get pose
         # print(link_states.pose[base_frame_ID])
         # print(link_states.pose[wheel_frame_ID])
@@ -158,7 +161,7 @@ class RoverKinematicNode(Node):
             self.get_logger().info('The selected kinematic mode: ('+req.requested_kinematic_mode+') is not valid. Skipping...')
             resp.flag = False
         else:
-            #Reset currently in use kinematics controller
+            # Reset currently in use kinematics controller
             self.get_logger().info('Kinematic mode changed to the requested mode (' + req.requested_kinematic_mode +') successfully')
             self.current_mode = req.requested_kinematic_mode
             new_mode = rclpy.parameter.Parameter('drive_mode',rclpy.Parameter.Type.STRING, req.requested_kinematic_mode)
@@ -182,7 +185,7 @@ class RoverKinematicNode(Node):
     def _updatePlot(self,req,resp):
         plt.close('all')
 
-        if not self.animation: #1st time call
+        if not self.animation: # 1st time call
             self.animation = True
             # TO DO (maybe): calling rviz directly from here
         else:
@@ -196,12 +199,13 @@ class RoverKinematicNode(Node):
 
 
     def reset(self):
-        if self.useActuatorsMsg:
-            self.cmd_pub_msg = Actuators()
-            self.last_cmd_pub_msg = Actuators()
-        else:
+        if self.useDynamixelMsg:
             self.cmd_pub_msg = DynamixelParameters1()
             self.last_cmd_pub_msg = DynamixelParameters1()
+        else:
+            self.cmd_pub_msg = Actuators()
+            self.last_cmd_pub_msg = Actuators()
+
         self.last_cmd_vel_msg = Twist()
         self.current_mode = self._params['drive_mode']
         self.visualizer = None
@@ -223,19 +227,9 @@ class RoverKinematicNode(Node):
         vels = [data.linear.x, data.linear.y, data.angular.z]
         speeds, steers = self.controller_map[self.current_mode].kinematicsStep(vels, update_speeds=False, get_output=True)
 
-        #Now we need to sort 
+        # Now we need to sort 
         self.cmd_pub_msg.header.stamp = self.get_clock().now().to_msg()
-        if self.useActuatorsMsg:
-            self.cmd_pub_msg.velocity[0] = speeds[3]
-            self.cmd_pub_msg.velocity[1] = speeds[1]
-            self.cmd_pub_msg.velocity[2] = speeds[2]
-            self.cmd_pub_msg.velocity[3] = speeds[0]
-
-            self.cmd_pub_msg.position[0] = steers[3]
-            self.cmd_pub_msg.position[1] = steers[1]
-            self.cmd_pub_msg.position[2] = steers[2]
-            self.cmd_pub_msg.position[3] = steers[0]
-        else:
+        if self.useDynamixelMsg:
             self.cmd_pub_msg.one_primary = speeds[3]
             self.cmd_pub_msg.two_primary = speeds[1]
             self.cmd_pub_msg.three_primary = speeds[2]
@@ -245,6 +239,16 @@ class RoverKinematicNode(Node):
             self.cmd_pub_msg.six_primary = steers[1]
             self.cmd_pub_msg.seven_primary = steers[2]
             self.cmd_pub_msg.eight_primary = steers[0]
+        else:
+            self.cmd_pub_msg.velocity[0] = speeds[3]
+            self.cmd_pub_msg.velocity[1] = speeds[1]
+            self.cmd_pub_msg.velocity[2] = speeds[2]
+            self.cmd_pub_msg.velocity[3] = speeds[0]
+
+            self.cmd_pub_msg.position[0] = steers[3]
+            self.cmd_pub_msg.position[1] = steers[1]
+            self.cmd_pub_msg.position[2] = steers[2]
+            self.cmd_pub_msg.position[3] = steers[0]
 
         # Publish
         self.cmd_publisher.publish(self.cmd_pub_msg)

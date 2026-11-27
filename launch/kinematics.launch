@@ -7,7 +7,7 @@
 
 <launch>
 
-  <arg name="env" default="$(env HOME)/p310Venv/bin/python3.10" description="Absolute path to the python environment to use"/>
+  <arg name="env" default="$(env HOME)/p314Venv/bin/python3" description="Absolute path to the python environment to use"/>
   <arg name="ns_kinematic" default="Archimede" description="Namespace of the kinematic_node node"/>
   
   <node pkg="robot4ws_kinematics" exec="rover_kinematic_node.py" name="kinematic_node" namespace="$(var ns_kinematic)" respawn="false" output="screen" launch-prefix="$(var env)">

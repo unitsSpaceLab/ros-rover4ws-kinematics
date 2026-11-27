@@ -5,6 +5,7 @@
   <description>The ROS2 robot4ws_kinematics package</description>
 
   <maintainer email="matteo.caruso@phd.units.it">Matteo Caruso</maintainer>
+  <maintainer email="smcotti@gmail.com">Simone COTTIGA</maintainer>
 
   <license>GPLv3</license>
 
