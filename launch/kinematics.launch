@@ -7,11 +7,16 @@
 
 <launch>
 
+  <arg name="use_sim_time" default="true" description="Use simulation time"/>
   <arg name="env" default="$(env HOME)/p314Venv/bin/python3" description="Absolute path to the python environment to use"/>
   <arg name="ns_kinematic" default="Archimede" description="Namespace of the kinematic_node node"/>
-  
+  <arg name="use_dynamixel_msg" default="false" description="Use DynamixelParameters1 (true) or Actuators (false) message type for cmd_vel_motors topic"/>
+  <arg name="param_file" default="$(find-pkg-share robot4ws_kinematics)/config/config.yaml" description="Path to the parameter file"/>
+
   <node pkg="robot4ws_kinematics" exec="rover_kinematic_node.py" name="kinematic_node" namespace="$(var ns_kinematic)" respawn="false" output="screen" launch-prefix="$(var env)">
-      <param from="$(find-pkg-share robot4ws_kinematics)/config/config.yaml"/>
+      <param from="$(var param_file)"/>
+      <param name="use_sim_time" value="$(var use_sim_time)"/>
+      <param name="use_dynamixel_msg" value="$(var use_dynamixel_msg)"/>
   </node>
 
 </launch>

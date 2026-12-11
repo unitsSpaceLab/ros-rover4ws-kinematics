@@ -9,10 +9,6 @@ from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
-    # Node parameters file
-    param_file = os.path.join(get_package_share_directory('robot4ws_kinematics'),
-                            'config','config.yaml')
-
     # Launch arguments
     arg_use_sim_time = DeclareLaunchArgument(
         "use_sim_time",
@@ -34,6 +30,11 @@ def generate_launch_description():
         default_value="false",
         description="Use DynamixelParameters1 (true) or Actuators (false) message type for cmd_vel_motors topic"
     )
+    arg_param_file = DeclareLaunchArgument(
+        "param_file",
+        default_value=TextSubstitution(text=os.path.join(get_package_share_directory('robot4ws_kinematics'),'config','config.yaml')),
+        description="Path to the parameter file"
+    )
 
     # Node launcher
     kinematic_node = Node(
@@ -41,7 +42,7 @@ def generate_launch_description():
         package='robot4ws_kinematics',
         namespace=LaunchConfiguration('ns_kinematic'),
         executable='rover_kinematic_node.py',
-        parameters=[param_file,
+        parameters=[LaunchConfiguration('param_file'),
             {'use_sim_time': LaunchConfiguration('use_sim_time')},
             {'use_dynamixel_msg': LaunchConfiguration('use_dynamixel_msg')}],
         prefix=[LaunchConfiguration('env')],
@@ -53,6 +54,7 @@ def generate_launch_description():
     return LaunchDescription([
         arg_python_venv_prefix,
         arg_kinematics_ns,
+        arg_param_file,
         arg_use_sim_time,
         arg_msg_type,
         kinematic_node,
